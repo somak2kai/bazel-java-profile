@@ -1,0 +1,12 @@
+# ── Java toolchain ────────────────────────────────────────────────────────────
+build --java_language_version=11
+build --java_runtime_version=remotejdk_11
+build --tool_java_language_version=11
+build --tool_java_runtime_version=remotejdk_11
+
+# ── Helpful build flags ───────────────────────────────────────────────────────
+# Show compiler output so annotation-processor errors surface clearly
+build --javacopt="-Xlint:all"
+
+# Make sandbox errors easier to read
+build --verbose_failures

@@ -1,0 +1,48 @@
+load("@rules_java//java:defs.bzl", "java_binary", "java_library", "java_plugin")
+
+
+java_binary(
+    name = "jmh_harness_broken",
+    srcs = glob(["src/main/java/**/*.java"]),
+    main_class = "org.openjdk.jmh.Main",
+    deps = [
+        "@maven//:org_openjdk_jmh_jmh_core",
+        "@maven//:org_openjdk_jmh_jmh_generator_annprocess",
+    ],
+)
+
+java_plugin(
+    name = "jmh_annotation_processor",
+    # Fully-qualified name of the javax.annotation.processing.Processor impl
+    processor_class = "org.openjdk.jmh.generators.BenchmarkProcessor",
+    deps = [
+        "@maven//:org_openjdk_jmh_jmh_generator_annprocess",
+        "@maven//:org_openjdk_jmh_jmh_core",
+    ],
+)
+
+java_library(
+    name = "benchmark_lib",
+    srcs = glob(["src/main/java/**/*.java"]),
+    plugins = [":jmh_annotation_processor"],
+    deps = [
+        "@maven//:org_openjdk_jmh_jmh_core",
+        "@maven//:org_openjdk_jmh_jmh_generator_annprocess",
+    ],
+)
+
+java_binary(
+    name = "jmh_harness",
+    main_class = "org.openjdk.jmh.Main",
+    runtime_deps = [
+        ":benchmark_lib",
+        "@maven//:org_openjdk_jmh_jmh_core",
+        "@maven//:net_sf_jopt_simple_jopt_simple",
+        "@maven//:org_apache_commons_commons_math3",
+    ],
+    # Bazel runs the binary inside its runfiles tree, not the workspace root.
+    # Declaring the file here symlinks it into the runfiles at
+    # _main/data/sample_10mb.txt, which is where Paths.get("data/sample_10mb.txt")
+    # resolves at runtime.
+    data = glob(["data/sample_10mb.txt"]),
+)
